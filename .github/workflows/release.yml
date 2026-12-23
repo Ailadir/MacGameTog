@@ -1,0 +1,32 @@
+# Push a tag like v1.0.0 to build the app and publish it as a GitHub release.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write # create the release
+
+jobs:
+  release:
+    runs-on: macos-15 # Apple silicon; same macOS the app is tested on
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Test
+        run: |
+          go vet ./...
+          go test ./...
+      - name: Build
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}" ./build.sh
+          codesign --verify --strict GameMode.app
+          ditto -c -k --keepParent GameMode.app GameMode.zip
+          shasum -a 256 GameMode.zip > GameMode.zip.sha256
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" GameMode.zip GameMode.zip.sha256 --verify-tag --generate-notes

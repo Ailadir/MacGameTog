@@ -14,10 +14,21 @@ play in a window or your game isn't recognised.
 
 - A Mac with Apple silicon (M1 or later)
 - macOS 15 or later (tested on 15.8 with Xcode 16.4)
-- [Xcode](https://apps.apple.com/app/xcode/id497799835), installed as `/Applications/Xcode.app`
+- The full Xcode, installed as `/Applications/Xcode.app`, in the version that matches your macOS
 
 Xcode is needed because it contains `gamepolicyctl`, the Apple tool that switches Game Mode. The
-smaller Command Line Tools package doesn't include it.
+smaller Command Line Tools package doesn't include it. The tool is tied to the macOS version, so the
+newest Xcode isn't always the right one:
+
+| Your macOS | Xcode to use | Status |
+|---|---|---|
+| 15 (Sequoia) | 16.4 | Tested, works. The tool from Xcode 26 crashes here. |
+| 26 (Tahoe) | 26 | Should work, not tested yet |
+| 27 | 27 | Should work, not tested yet |
+
+You can get older versions from [Apple's downloads page](https://developer.apple.com/download/all/?q=Xcode)
+with a free Apple account. If you try a version that isn't listed as tested, please open an issue and
+say how it went.
 
 ## Install
 
@@ -51,7 +62,8 @@ To start it at login, add it in **System Settings → General → Login Items**.
 
 - `gamepolicyctl not found`: Xcode is missing, or isn't at `/Applications/Xcode.app`. The app also
   looks for the tool at `~/.local/bin/gamepolicyctl`.
-- `gamepolicyctl failed`: your Xcode version may not match your macOS version. Try updating Xcode.
+- `gamepolicyctl failed`: your Xcode probably doesn't match your macOS version. See
+  [Requirements](#requirements) for which one to use.
 
 **I can't see the icon.** On a MacBook with a notch, a full menu bar can hide icons. Quit another
 menu-bar app to make room.
